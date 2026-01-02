@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD UMAI!</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            overflow: hidden; font-family: sans-serif;
+        }
+
+        .page {
+            display: none; height: 100vh; width: 100vw;
+            background-size: cover; background-position: center;
+            flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; position: relative;
+        }
+
+        /* HALAMAN 1 */
+        #page1 { display: flex; background-image: url('mofusand1.png'); }
+        .btn-open {
+            padding: 15px 45px; font-size: 22px; background-color: #ff99aa;
+            color: white; border: none; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-weight: bold; transition: 0.3s; z-index: 100;
+        }
+
+        /* HALAMAN 2 */
+        #page2 { background-image: url('mofusand2.jpg'); padding: 20px; }
+        .content-box {
+            background: rgba(255, 255, 255, 0.88); padding: 25px;
+            border-radius: 25px; max-width: 85%; color: #1e90ff; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .title-hbd { font-family: "Cooper Black", serif; font-size: 2.2em; margin-bottom: 15px; }
+        .message { font-family: "Lucida Bright", Georgia, serif; font-size: 1.0em; line-height: 1.5; }
+
+        /* HALAMAN 3 */
+        #page3 {
+            background-image: url('mofusand1.png');
+            background-color: rgba(255, 255, 255, 0.7);
+            background-blend-mode: lighten;
+        }
+
+        .cake-container { cursor: pointer; position: relative; z-index: 10; display: flex; justify-content: center; align-items: center; }
+        .cake { font-size: 110px; position: relative; z-index: 11; }
+        .candle { font-size: 45px; position: absolute; top: -35px; left: 50%; transform: translateX(-50%); transition: opacity 0.4s; z-index: 12; }
+
+        /* AREA BALON */
+        #balloon-area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1s; }
+        .balloon-wrapper { position: absolute; display: flex; flex-direction: column; align-items: center; animation: floating 6s ease-in-out infinite; }
+        
+        /* Posisi Sisi Kiri */
+        .pos-left-top { left: 10%; top: 10%; animation-delay: 0s; }
+        .pos-left-mid { left: 15%; top: 40%; animation-delay: 1s; }
+        .pos-left-bot { left: 8%; top: 70%; animation-delay: 2s; }
+        /* Posisi Sisi Kanan */
+        .pos-right-top { right: 10%; top: 10%; animation-delay: 0.5s; }
+        .pos-right-mid { right: 15%; top: 48%; animation-delay: 1.5s; }
+        .pos-right-bot { right: 8%; top: 75%; animation-delay: 0.8s; }
+
+        .balloon {
+            width: 75px; height: 95px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: relative; box-shadow: inset -6px -6px 15px rgba(0,0,0,0.2), 3px 5px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Warna Sesuai Request (Rose Gold/Gold Metallic) */
+        .gold { background: linear-gradient(135deg, #bf953f, #fcf6ba, #aa771c); }
+        .white { background: linear-gradient(135deg, #ffffff, #f1f1f1, #dcdcdc); }
+        .green { background: linear-gradient(135deg, #2ecc71, #a8e063, #27ae60); }
+        .blue { background: linear-gradient(135deg, #1e90ff, #e0f2fe, #1c86ee); }
+        .pink { background: linear-gradient(135deg, #b76e79, #ffd1dc, #e1a7b1); } /* Rose Gold Pink */
+        .red { background: linear-gradient(135deg, #e74c3c, #ff7675, #c0392b); }
+
+        .balloon::after { content: ""; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid rgba(0,0,0,0.1); }
+        .string { width: 1.5px; height: 100px; background: rgba(0,0,0,0.1); margin-top: 5px; }
+
+        @keyframes floating { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-35px) rotate(3deg); } }
+
+        .instruction { margin-top: 35px; background: white; padding: 12px 25px; border-radius: 15px; font-family: "Lucida Bright", serif; z-index: 20; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .wish-text { color: #ff4757; font-family: 'Cooper Black', serif; z-index: 20; margin-top: 20px; }
+        .hidden { display: none !important; }
+        .show-balloons { opacity: 1 !important; }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop><source src="hbd_instrumental.mp3" type="audio/mpeg"></audio>
+
+    <div id="page1" class="page"><button class="btn-open" onclick="startApp()">OPEN</button></div>
+
+    <div id="page2" class="page" onclick="goToPage(3)">
+        <div class="content-box">
+            <h1 class="title-hbd">Selamat ulang tahun Umai&lt;3</h1>
+            <p class="message">
+                Cie udah 23 tahun, semoga tahun ini lebih baik dari tahun sebelumnya ya mai. Semoga umai panjang umur, sehat selalu, makin banyak rejekinya, apa yang umai inginkan bisa tercapai di tahun ini. Makasih buat semua perjuangan umai di hidup ini selama 22 tahun yang sudah berlalu, baik yang aku tau ataupun yang aku gak tau karena umai udah keren bangettt. Semoga juga tahun ini umai jadi pribadi yang lebih kuat dan hal-hal baik akan berdatangan untuk umai tahun ini, amin! Semoga suka ya sama kadonya yang malah sampe duluan wkwk. btw perjalanan hidup kita masih panjang tapi semoga kita bisa terus temenan ya umai huhuhu, semangat kuliah apt nantiiii, lov u muuaah
+                <br><br><small><i>p.s semoga dapat pacar tahun ini wkwkwkw</i></small>
+            </p>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.8em; color: #555;">(Klik untuk lanjut ke kue)</p>
+    </div>
+
+    <div id="page3" class="page" onclick="blowCandle()">
+        <div id="balloon-area">
+            <div class="balloon-wrapper pos-left-top"><div class="balloon gold"></div><div class="string"></div></div>
+            <div class="balloon-wrapper pos-left-mid"><div class="balloon white"></div><div class="string"></div></div>
+            <div class="balloon-wrapper pos-left-bot"><div class="balloon green"></div><div class="string"></div></div>
+            <div class="balloon-wrapper pos-right-top"><div class="balloon blue"></div><div class="string"></div></div>
+            <div class="balloon-wrapper pos-right-mid"><div class="balloon pink"></div><div class="string"></div></div>
+            <div class="balloon-wrapper pos-right-bot"><div class="balloon red"></div><div class="string"></div></div>
+        </div>
+        <div class="cake-container"><div id="flame" class="candle">🔥</div><div class="cake">🎂</div></div>
+        <div id="instruction" class="instruction"><h3>Klik layarnya untuk tiup lilinnya! 🕯️</h3></div>
+        <div id="wishBox" class="hidden"><h1 class="wish-text" style="font-size: 3.5em; margin-bottom: 10px;">Hooray! ✨</h1><p style="font-family: 'Lucida Bright'; font-size: 1.2em; color: #333;">Make a wish, Umai! 🥳🎈</p></div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        function startApp() { music.play().catch(e => {}); goToPage(2); }
+        function goToPage(pageNum) { document.querySelectorAll('.page').forEach(p => p.style.display = 'none'); document.getElementById('page' + pageNum).style.display = 'flex'; }
+        function blowCandle() {
+            const flame = document.getElementById('flame'); if (flame.classList.contains('hidden')) return;
+            flame.style.opacity = '0'; setTimeout(() => flame.classList.add('hidden'), 400);
+            document.getElementById('balloon-area').classList.add('show-balloons');
+            document.getElementById('instruction').classList.add('hidden');
+            document.getElementById('wishBox').classList.remove('hidden');
+            var duration = 4 * 1000; var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0 }, colors: ['#D4AF37', '#ffffff', '#2ecc71', '#1e90ff', '#ffb6c1', '#e74c3c'] });
+                confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1 }, colors: ['#D4AF37', '#ffffff', '#2ecc71', '#1e90ff', '#ffb6c1', '#e74c3c'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+    </script>
+</body>
+</html>
